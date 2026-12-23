@@ -1,7 +1,7 @@
 site_name: 玄学原文
-site_url: https://dclef.icu/xuanxuedocs/
+site_url: https://dclef.com/xuanxuedocs/
 site_author: dclef
-site_description: 玄学原文
+site_description: 玄学原文 —— 山医命相卜经古籍典藏
 docs_dir: docs
 # Repository
 repo_name: dclef/xuanxuedocs
@@ -9,10 +9,10 @@ repo_url: https://github.com/dclef/xuanxuedocs
 edit_uri: https://github.com/dclef/xuanxuedocs/tree/main/docs/
 
 # Copyright
-copyright: Copyright &copy; 2024 dclef
+copyright: Copyright &copy; 2024–2026 dclef
 
 nav:
-- index.md
+- 首页: index.md
 - 山:
   - 拳法:
     - 八段锦:
@@ -353,6 +353,8 @@ nav:
       - 周易参同契/index.md
     - 太上皇庭中景经:
       - 太上皇庭中景经/index.md
+- 玄学指南: https://xuanxue.dclef.com
+- 在线排盘: https://xuanxue.dclef.com/paiban
 
 
 theme:
@@ -373,8 +375,8 @@ theme:
     # - navigation.instant
     # - navigation.prune
     - navigation.sections
-    # - navigation.tabs
-    # - navigation.tabs.sticky
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.top
     - navigation.footer
     - navigation.tracking
@@ -386,28 +388,44 @@ theme:
   palette:
     - scheme: default
       primary: white
-      # accent: indigo
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to dark mode
-    - scheme: slate
-      # primary: grey
-      # accent: indigo
       toggle:
         icon: material/weather-night
-        name: Switch to light mode
+        name: 切换到深色模式
+    - scheme: slate
+      primary: black
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色模式
   font:
     text: Noto Sans SC
     code: Fira Code
   favicon: assets/images/favicon.png
-  logo: assets/images/logo.png
+  logo: assets/images/bagua.svg
   icon:
-    logo: logo
     repo: fontawesome/brands/github
     edit: material/file-edit-outline
 
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/catalog-filter.js
+
 extra:
   generator: false
+  social:
+    - icon: fontawesome/solid/compass
+      link: https://xuanxue.dclef.com/paiban
+      name: 在线排盘
+    - icon: fontawesome/solid/book-open
+      link: https://xuanxue.dclef.com
+      name: 玄学指南
+    - icon: fontawesome/brands/telegram
+      link: https://t.me/xuanxuedocs
+      name: Telegram 交流群
+    - icon: fontawesome/brands/github
+      link: https://github.com/Dclef/xuanxuedocs
+      name: GitHub
 
 # Plugins
 plugins:
