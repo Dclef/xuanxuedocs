@@ -1,0 +1,19 @@
+{
+  "name": "xuanxuedocs",
+  "version": "2.0.0",
+  "description": "玄学原文 — 山、医、命、相、卜、经 160 部传统古籍纯 VitePress 典藏站",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "docs:dev": "vitepress dev docs",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 vitepress build docs && pagefind --site docs/.vitepress/dist --output-subdir pagefind --force-language zh-cn --exclude-selectors 'header,footer,.xd-book-bar,.xd-chapter-drawer,.xd-prev-next,.VPDocFooter,.VPLocalNav,.VPSidebar,.xd-hero'",
+    "docs:build": "NODE_OPTIONS=--max-old-space-size=4096 vitepress build docs && pagefind --site docs/.vitepress/dist --output-subdir pagefind --force-language zh-cn --exclude-selectors 'header,footer,.xd-book-bar,.xd-chapter-drawer,.xd-prev-next,.VPDocFooter,.VPLocalNav,.VPSidebar,.xd-hero'",
+    "preview": "vitepress preview docs --port 4322 --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "pagefind": "^1.5.2",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  }
+}
