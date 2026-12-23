@@ -354,7 +354,7 @@ nav:
     - 太上皇庭中景经:
       - 太上皇庭中景经/index.md
 - 玄学指南: https://xuanxue.dclef.com
-- 在线排盘: https://dclef.com/paiban
+- 在线排盘: https://xuanxue.dclef.com/paiban
 
 
 theme:
@@ -415,7 +415,7 @@ extra:
   generator: false
   social:
     - icon: fontawesome/solid/compass
-      link: https://dclef.com/paiban
+      link: https://xuanxue.dclef.com/paiban
       name: 在线排盘
     - icon: fontawesome/solid/book-open
       link: https://xuanxue.dclef.com
