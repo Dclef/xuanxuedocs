@@ -81,7 +81,7 @@ export function formatSearchTitle(rawTitle: string | undefined, url: string): { 
     return { book, chapter: chap };
   }
   const path = decodeURIComponent(url)
-    .replace(/^\/xuanxuedocs\//, '')
+    .replace(/^\/(?:xuanxuedocs|docs)\//, '')
     .replace(/\.html$/i, '')
     .replace(/\/$/, '');
   const parts = path.split('/').filter(Boolean);
