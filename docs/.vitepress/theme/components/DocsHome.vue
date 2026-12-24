@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import catalogData from '../../catalog.json';
+import { formatSearchTitle } from '../lib/book-utils';
 
 interface BookEntry {
   title: string;
@@ -25,6 +26,30 @@ interface RecentItem {
   href: string;
 }
 
+interface InlineHit {
+  url: string;
+  book: string;
+  chapter: string;
+  excerpt: string;
+  exact: boolean;
+}
+
+interface PagefindResultData {
+  url: string;
+  excerpt: string;
+  meta?: { title?: string };
+}
+
+interface PagefindResultItem {
+  id: string;
+  data: () => Promise<PagefindResultData>;
+}
+
+interface PagefindApi {
+  init?: () => Promise<void>;
+  search: (query: string) => Promise<{ results: PagefindResultItem[] }>;
+}
+
 const RECENT_KEY = 'xx_docs_recent_v1';
 const categories = catalogData as Category[];
 
@@ -41,6 +66,15 @@ const query = ref('');
 const activeCat = ref<string>('全部');
 const recent = ref<RecentItem[]>([]);
 const searchEl = ref<HTMLInputElement | null>(null);
+
+// Unified inline full-text preview right under homepage search bar
+const inlineLoading = ref(false);
+const inlineTotal = ref(0);
+const inlineHits = ref<InlineHit[]>([]);
+let pfApi: PagefindApi | null = null;
+let inlineSeq = 0;
+let inlineTimer: number | undefined;
+let composing = false;
 
 const totalBooks = computed(() =>
   categories.reduce((acc, c) => acc + c.subs.reduce((n, s) => n + s.books.length, 0), 0),
@@ -88,9 +122,98 @@ function bookHref(dir: string): string {
   return withBase(`/${dir}/`);
 }
 
-function openFullSearch() {
-  const btn = document.querySelector<HTMLButtonElement>('.xd-nav-search-btn');
-  if (btn) btn.click();
+function openFullSearch(initial?: string) {
+  window.dispatchEvent(
+    new CustomEvent('xd-open-search', { detail: { query: initial ?? query.value.trim() } }),
+  );
+}
+
+async function runInlineFullText(raw: string) {
+  const q = raw.trim();
+  const seq = ++inlineSeq;
+  if (q.length < 2) {
+    inlineHits.value = [];
+    inlineTotal.value = 0;
+    inlineLoading.value = false;
+    return;
+  }
+
+  inlineLoading.value = true;
+  try {
+    if (!pfApi) {
+      const mod = (await import(/* @vite-ignore */ withBase('/pagefind/pagefind.js'))) as PagefindApi;
+      if (typeof mod.init === 'function') await mod.init();
+      pfApi = mod;
+    }
+    if (seq !== inlineSeq) return;
+
+    const tryExact = !/[\s"“”]/.test(q) && /[\u4e00-\u9fff]/.test(q);
+    const [exactRes, fuzzyRes] = await Promise.all([
+      tryExact ? pfApi.search(`"${q}"`) : Promise.resolve({ results: [] }),
+      pfApi.search(q),
+    ]);
+    if (seq !== inlineSeq) return;
+
+    const seen = new Set<string>();
+    const combined: Array<{ item: PagefindResultItem; exact: boolean }> = [];
+    for (const r of exactRes.results || []) {
+      if (!seen.has(r.id)) {
+        seen.add(r.id);
+        combined.push({ item: r, exact: true });
+      }
+    }
+    for (const r of fuzzyRes.results || []) {
+      if (!seen.has(r.id)) {
+        seen.add(r.id);
+        combined.push({ item: r, exact: false });
+      }
+    }
+
+    inlineTotal.value = combined.length;
+    const top = combined.slice(0, 6);
+    const loaded = await Promise.all(
+      top.map(async ({ item, exact }) => {
+        const d = await item.data();
+        const { book, chapter } = formatSearchTitle(d.meta?.title, d.url);
+        return {
+          url: d.url.replace(/\.html$/i, ''),
+          book,
+          chapter,
+          excerpt: d.excerpt,
+          exact,
+        };
+      }),
+    );
+    if (seq !== inlineSeq) return;
+    inlineHits.value = loaded;
+  } catch {
+    if (seq === inlineSeq) {
+      inlineHits.value = [];
+      inlineTotal.value = 0;
+    }
+  } finally {
+    if (seq === inlineSeq) inlineLoading.value = false;
+  }
+}
+
+watch(query, (val) => {
+  if (composing) return;
+  window.clearTimeout(inlineTimer);
+  inlineTimer = window.setTimeout(() => {
+    runInlineFullText(val);
+  }, 220);
+});
+
+function onCompositionStart() {
+  composing = true;
+}
+
+function onCompositionEnd() {
+  composing = false;
+  window.clearTimeout(inlineTimer);
+  inlineTimer = window.setTimeout(() => {
+    runInlineFullText(query.value);
+  }, 120);
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -124,6 +247,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeyDown);
+  window.clearTimeout(inlineTimer);
 });
 </script>
 
@@ -131,7 +255,6 @@ onBeforeUnmount(() => {
   <main class="xd-home">
     <!-- Classical Library Masthead -->
     <header class="xd-masthead">
-      <!-- Subtle scholar cloud-lattice & compass rings backdrop -->
       <svg class="xd-masthead-art" viewBox="0 0 960 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <g fill="none" stroke="currentColor">
           <circle cx="480" cy="215" r="190" stroke-width="0.7" opacity="0.16" />
@@ -162,8 +285,8 @@ onBeforeUnmount(() => {
       <span class="xd-diamond-hollow"></span>
     </div>
 
-    <!-- Library Ribbon: Filter + Six Departments + Cross-site Shortcuts -->
-    <section class="xd-ribbon" aria-label="书目检索与六部筛选">
+    <!-- Unified Library Search & Six-Department Ribbon -->
+    <section class="xd-ribbon" aria-label="书目与全文检索">
       <div class="xd-ribbon-top">
         <div class="xd-filter-box">
           <svg class="xd-filter-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -175,14 +298,17 @@ onBeforeUnmount(() => {
             v-model="query"
             class="xd-search-input"
             type="search"
-            placeholder="筛选书名或子部（按 / 聚焦）"
-            aria-label="筛选书名"
+            placeholder="搜书名或古籍正文（按 / 聚焦，回车看全部）"
+            aria-label="搜书名或古籍正文"
+            @compositionstart="onCompositionStart"
+            @compositionend="onCompositionEnd"
+            @keydown.enter.prevent="openFullSearch(query)"
           />
           <button v-if="query" type="button" class="xd-clear-btn" @click="query = ''">清除</button>
         </div>
 
         <div class="xd-ribbon-actions">
-          <button type="button" class="xd-btn is-navy" @click="openFullSearch">
+          <button type="button" class="xd-btn is-navy" @click="openFullSearch()">
             全文检索
             <kbd>Ctrl K</kbd>
           </button>
@@ -215,6 +341,32 @@ onBeforeUnmount(() => {
       </nav>
     </section>
 
+    <!-- Unified Live Full-Text Results Panel (appears automatically when typing >= 2 chars) -->
+    <section v-if="query.trim().length >= 2 && (inlineLoading || inlineHits.length > 0)" class="xd-inline-search">
+      <div class="xd-inline-search-head">
+        <div>
+          <span class="xd-inline-title">正文全文命中</span>
+          <span v-if="!inlineLoading" class="xd-inline-meta">
+            「{{ query.trim() }}」共命中 {{ inlineTotal }} 篇
+          </span>
+          <span v-else class="xd-inline-meta">正在检索全文分片…</span>
+        </div>
+        <button v-if="inlineTotal > 0" type="button" class="xd-reset-link" @click="openFullSearch(query)">
+          查看全部 {{ inlineTotal }} 条 ›
+        </button>
+      </div>
+
+      <div v-if="inlineHits.length > 0" class="xd-inline-grid">
+        <a v-for="hit in inlineHits" :key="hit.url" class="xd-pf-item" :href="hit.url">
+          <div class="xd-pf-item-head">
+            <strong class="xd-pf-item-title">《{{ hit.book }}》· {{ hit.chapter }}</strong>
+            <span v-if="hit.exact" class="xd-pf-exact-badge">精确</span>
+          </div>
+          <span class="xd-pf-item-excerpt" v-html="hit.excerpt"></span>
+        </a>
+      </div>
+    </section>
+
     <!-- Recent Reading Bookmark Strip -->
     <div v-if="recent.length > 0 && !query" class="xd-recent">
       <span class="xd-recent-label">最近披阅</span>
@@ -227,8 +379,8 @@ onBeforeUnmount(() => {
     </div>
 
     <p v-if="query || activeCat !== '全部'" class="xd-filter-status" aria-live="polite">
-      共检索出 <strong>{{ matchedCount }}</strong> 部典籍
-      <button v-if="query || activeCat !== '全部'" type="button" class="xd-reset-link" @click="query = ''; activeCat = '全部'">
+      匹配书目 <strong>{{ matchedCount }}</strong> 部
+      <button type="button" class="xd-reset-link" @click="query = ''; activeCat = '全部'">
         查看全部
       </button>
     </p>
@@ -275,9 +427,9 @@ onBeforeUnmount(() => {
       </template>
     </section>
 
-    <div v-if="filteredCategories.length === 0" class="xd-empty">
-      <p>未在书目中匹配到「{{ query }}」</p>
-      <button type="button" class="xd-btn is-navy" @click="openFullSearch">改用全文检索正文内容</button>
+    <div v-if="filteredCategories.length === 0 && !inlineLoading && inlineHits.length === 0" class="xd-empty">
+      <p>书目与正文中均未匹配到「{{ query }}」</p>
+      <button type="button" class="xd-btn is-navy" @click="openFullSearch(query)">打开高级全文检索</button>
     </div>
   </main>
 </template>
