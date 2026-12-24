@@ -113,6 +113,50 @@ body {
   border-radius: 0.5rem;
 }
 
+.vp-doc .custom-block {
+  border-radius: 0.65rem;
+  box-shadow: 0 3px 12px rgba(58, 45, 30, 0.08), 0 1px 2px rgba(58, 45, 30, 0.05);
+}
+
+.dark .vp-doc .custom-block {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+.vp-doc details.custom-block,
+.vp-doc details:not(.custom-block) {
+  margin: 1rem 0;
+  padding: 0.82rem 1.15rem;
+  background-color: color-mix(in srgb, var(--xx-surface-soft) 78%, var(--xx-surface));
+  border: 1px solid var(--xx-border);
+  border-left: 3px solid var(--xx-gold);
+  border-radius: 0.65rem;
+  box-shadow: 0 3px 12px rgba(58, 45, 30, 0.08), 0 1px 2px rgba(58, 45, 30, 0.05);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dark .vp-doc details.custom-block,
+.dark .vp-doc details:not(.custom-block) {
+  background-color: rgba(255, 248, 236, 0.055);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+.vp-doc details.custom-block > summary,
+.vp-doc details:not(.custom-block) > summary {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.vp-doc details.custom-block[open] > summary,
+.vp-doc details:not(.custom-block)[open] > summary {
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--xx-border);
+}
+
 @media (max-width: 959px) {
   .VPSidebar {
     background-color: var(--vp-c-bg-alt) !important;

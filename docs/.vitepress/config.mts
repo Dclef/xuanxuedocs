@@ -54,7 +54,6 @@ export default defineConfig({
       pageData.title = `${bookTitle} · ${chap}`;
     }
   },
-  srcExclude: ['**/stylesheets/**', '**/javascripts/**', '**/assets/images/**'],
   head: [
     ['link', { rel: 'icon', href: '/xuanxuedocs/assets/images/favicon.png' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
@@ -120,6 +119,15 @@ export default defineConfig({
   vite: {
     build: {
       chunkSizeWarningLimit: 2000,
+    },
+  },
+  markdown: {
+    container: {
+      tipLabel: '提示',
+      warningLabel: '注意',
+      dangerLabel: '警示',
+      infoLabel: '说明',
+      detailsLabel: '展开详情',
     },
   },
 });
