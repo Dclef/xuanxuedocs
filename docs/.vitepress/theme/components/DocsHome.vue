@@ -122,6 +122,10 @@ function bookHref(dir: string): string {
   return withBase(`/${dir}/`);
 }
 
+const isUnifiedDocs = withBase('/') === '/docs/';
+const paibanHref = isUnifiedDocs ? '/paiban' : 'https://xuanxue.dclef.com/paiban';
+const guideHref = isUnifiedDocs ? '/' : 'https://xuanxue.dclef.com/';
+
 function openFullSearch(initial?: string) {
   window.dispatchEvent(
     new CustomEvent('xd-open-search', { detail: { query: initial ?? query.value.trim() } }),
@@ -312,8 +316,8 @@ onBeforeUnmount(() => {
             全文检索
             <kbd>Ctrl K</kbd>
           </button>
-          <a class="xd-btn is-primary" href="https://xuanxue.dclef.com/paiban">在线排盘</a>
-          <a class="xd-btn" href="https://xuanxue.dclef.com">玄学指南</a>
+          <a class="xd-btn is-primary" :href="paibanHref" target="_self">在线排盘</a>
+          <a class="xd-btn" :href="guideHref" target="_self">玄学指南</a>
         </div>
       </div>
 

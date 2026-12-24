@@ -27,11 +27,14 @@ for (const c of typedCatalog) {
   }
 }
 
+const rawBase = (process.env.DOCS_BASE || '/xuanxuedocs/').trim();
+const siteBase = `${rawBase.startsWith('/') ? '' : '/'}${rawBase}${rawBase.endsWith('/') ? '' : '/'}`;
+
 export default defineConfig({
   lang: 'zh-CN',
   title: '玄学原文',
   description: '汇聚山、医、命、相、卜、经 160 部传统古籍原文，宣纸墨韵排版与纯前端检索',
-  base: '/xuanxuedocs/',
+  base: siteBase,
   cleanUrls: true,
   metaChunk: true,
   ignoreDeadLinks: true,
@@ -55,7 +58,7 @@ export default defineConfig({
     }
   },
   head: [
-    ['link', { rel: 'icon', href: '/xuanxuedocs/assets/images/favicon.png' }],
+    ['link', { rel: 'icon', href: `${siteBase}assets/images/favicon.png` }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     [
@@ -89,8 +92,8 @@ export default defineConfig({
           link: `/#cat-${c.name}`,
         })),
       },
-      { text: '玄学指南', link: 'https://xuanxue.dclef.com' },
-      { text: '在线排盘', link: 'https://xuanxue.dclef.com/paiban' },
+      { text: '玄学指南', link: 'https://xuanxue.dclef.com/', target: '_self', noIcon: true },
+      { text: '在线排盘', link: 'https://xuanxue.dclef.com/paiban', target: '_self', noIcon: true },
     ],
     sidebar: false,
     socialLinks: [{ icon: 'github', link: 'https://github.com/Dclef/xuanxuedocs' }],
